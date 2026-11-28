@@ -12,10 +12,29 @@ import (
 
 	"github.com/rumahsehat/booking-api/internal/config"
 	"github.com/rumahsehat/booking-api/internal/database"
+	"github.com/rumahsehat/booking-api/internal/handler"
+	db "github.com/rumahsehat/booking-api/internal/repository/db"
+	"github.com/rumahsehat/booking-api/internal/service"
 )
 
-// main adalah entry point. Untuk sesi 2 ini hanya: baca config, sambungkan DB,
-// dan jalankan HTTP server dengan satu endpoint health check.
+// cleanupLoop menghapus session kedaluwarsa dan login_attempts lama secara berkala.
+// Sesuai architecture.md: "bersihkan session kedaluwarsa secara berkala".
+func cleanupLoop(q *db.Queries) {
+	ticker := time.NewTicker(15 * time.Minute)
+	defer ticker.Stop()
+	for range ticker.C {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		if n, err := q.DeleteExpiredSessions(ctx); err == nil {
+			slog.Info("cleanup sessions", "deleted", n)
+		}
+		if _, err := q.DeleteOldLoginAttempts(ctx); err != nil {
+			slog.Warn("cleanup login_attempts gagal", "err", err)
+		}
+		cancel()
+	}
+}
+
+// main adalah entry point: baca config, sambungkan DB, wiring service, jalankan server.
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
@@ -32,23 +51,24 @@ func main() {
 	}
 	defer pool.Close()
 
-	mux := http.NewServeMux()
-	// Health check: memastikan server hidup DAN database bisa dijangkau.
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		pingCtx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
-		defer cancel()
-		if err := pool.Ping(pingCtx); err != nil {
-			w.WriteHeader(http.StatusServiceUnavailable)
-			_, _ = w.Write([]byte("db down"))
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
+	// Wiring: repository (sqlc) → service → handler/router.
+	q := db.New(pool)
+	sessionTTL := time.Duration(cfg.SessionTTLHours) * time.Hour
+
+	authSvc := service.NewAuthService(q, sessionTTL)
+	doctorSvc := service.NewDoctorService(q)
+	bookingSvc := service.NewBookingService(q, pool)
+	adminSvc := service.NewAdminService(q, pool)
+
+	// Bersihkan session kedaluwarsa & login_attempts lama tiap 15 menit.
+	go cleanupLoop(q)
+
+	routes := handler.Routes(q, authSvc, doctorSvc, bookingSvc, adminSvc,
+		cfg.FrontendOrigin, cfg.CookieSecure, sessionTTL, pool)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           mux,
+		Handler:           routes,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

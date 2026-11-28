@@ -36,6 +36,8 @@ Setelah itu **refresh** (F5) koneksi di panel kiri → buka database `booking_kl
 
 ## 3. Urutan Eksekusi
 
+> **Status: sudah dijalankan oleh pemilik project.** Tidak perlu execute ulang.
+
 Jalankan berurutan. Jangan lompat.
 
 | Urutan | File | Isi |
@@ -71,14 +73,14 @@ users ──1:N── bookings ──N:1── doctor_slots ──N:1── doct
 
 ## 5. Ringkasan Seed
 
-- **Spesialis:** Umum, Gigi, Anak, Kandungan, THT, Kulit.
-- **Dokter:** 6 orang, satu per spesialis (bisa Anda ganti nama sesuai keinginan).
+- **Spesialis:** hanya 1, yaitu `Umum` (Rumah Sehat hanya dokter umum).
+- **Dokter:** 6 dokter umum (bisa Anda ganti nama sesuai keinginan).
 - **Slot:** setiap dokter praktik 09.00–12.00 & 13.00–16.00 WIB, slot 30 menit, untuk **7 hari ke depan** dihitung dari hari SQL dijalankan (pakai `generate_series`, jadi tidak perlu edit tanggal manual).
 
 ## 6. Query Pengecekan (jalankan setelah seed)
 
 ```sql
--- Harus return 6
+-- Harus return 1 (hanya Umum)
 SELECT COUNT(*) FROM specialties;
 
 -- Harus return 6
