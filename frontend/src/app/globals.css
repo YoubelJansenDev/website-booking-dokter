@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Design token — Rumah Sehat
+   Sumber: planning/design_system.md. Jangan tulis hex langsung di komponen;
+   pakai class yang dihasilkan dari token di bawah (bg-primary, text-deep, dst).
+   ========================================================================== */
+
+@theme {
+  /* Warna */
+  --color-bg: #ffffff;
+  --color-surface: #f6f7fb;
+  --color-primary: #2d3fe0;
+  --color-primary-hover: #2433b8;
+  --color-deep: #121845;
+  --color-lilac: #dedbff;
+  --color-accent: #ffb08f;
+  --color-text: #121845;
+  --color-text-muted: #5b6080;
+  --color-border: #e4e6f2;
+
+  /* Status */
+  --color-success: #0f7b4f;
+  --color-success-bg: #e3f6ec;
+  --color-pending: #2d3fe0;
+  --color-pending-bg: #dedbff;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+
+  /* Font */
+  --font-display: var(--font-instrument-sans);
+  --font-body: var(--font-figtree);
+
+  /* Radius */
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --radius-modal: 24px;
+
+  /* Bayangan kartu (design_system.md bagian 4) */
+  --shadow-card: 0 1px 2px rgba(18, 24, 69, 0.06), 0 8px 24px rgba(18, 24, 69, 0.06);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Container: lebar maksimum 1120px, padding 16px (mobile) / 24px (desktop). */
+.container-page {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .container-page {
+    padding-inline: 24px;
+  }
+}

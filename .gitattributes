@@ -1,0 +1,8 @@
+# Paksa LF di repo agar konsisten antar OS; git mengonversi otomatis saat checkout di Windows.
+* text=auto eol=lf
+
+# File biner tidak dikonversi.
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff2 binary
