@@ -1,0 +1,22 @@
+# Env & secrets — jangan pernah di-commit
+.env
+.env.*
+!.env.example
+
+# Go
+/bin/
+/tmp/
+*.exe
+*.exe~
+*.test
+*.out
+coverage.html
+
+# SQLC generated (opsional; di-comment jika ingin di-commit)
+# internal/repository/*.go
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

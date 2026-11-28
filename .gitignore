@@ -1,0 +1,10 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Env & secrets (jaga-jaga kalau ada .env di luar backend/)
+.env
+.env.*
+!.env.example
